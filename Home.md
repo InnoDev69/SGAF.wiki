@@ -1,81 +1,200 @@
-### Documentación de la Base de Datos para Gestión Escolar
+Aquí tienes una versión más completa y adaptada para una Wiki de GitHub:
 
-Este proyecto utiliza una base de datos SQLite para gestionar la información de alumnos, tutores, cursos, calificaciones y otros elementos administrativos. A continuación, se detallan las tablas principales y las funciones relacionadas que permiten registrar, actualizar y consultar información en la base de datos.
+# Documentación del Sistema de Gestión Escolar
 
----
+Esta documentación detalla las funciones del sistema de gestión escolar implementado en Python, que utiliza SQLite como base de datos. El sistema permite la gestión de alumnos, tutores, cursos y usuarios.
+
+## Índice
+
+- [Estructura de la Base de Datos](#estructura-de-la-base-de-datos)
+- [Funciones](#funciones)
+  - [1. `create_database`](#1-createdatabasepath-str-none)
+  - [2. `register_user`](#2-register_useruser_name-str-password-str-email-str-rango-str-str)
+  - [3. `get_user_property`](#3-get_user_propertyproperty_name-str-condition_value-str-condition_field-str-email)
+  - [4. `register_student`](#4-register_studentnombre_alumno-str-apellido_alumno-str-dni_alumno-int-fecha_nacimiento-str-domicilio-str-activo-bool-nombre_tutor-str-apellido_tutor-str-dni_tutor-int-telefono_tutor-int-parentezco-str-cuil-int-genero-str-nacionalidad-str-provincia_nacimiento-str-distrito-str-localidad-str-calle-str-numero_calle-int-piso-int-torre-str-depto-str-telefono-int-telefono_celular-int-str)
+  - [5. `create_course`](#5-create_coursenombre-str-turno-str-activo-bool-id_orientacion-int-str)
+  - [6. `get_all_courses`](#6-get_all_courses-list)
+- [Ejemplo de Uso](#ejemplo-de-uso)
+- [Contribuciones](#contribuciones)
 
 ## Estructura de la Base de Datos
 
-### 1. **Tabla `Alumno`**
+El sistema crea las siguientes tablas en la base de datos `escuela.db`:
 
-Registra la información de los estudiantes. Incluye datos personales y administrativos.
-- **Columnas:**
-  - `IdAlumno`: Identificador único del alumno.
-  - `IdTutor`: Identificador del tutor asociado.
-  - `Nombre`, `Apellido`: Nombre y apellido del alumno.
-  - `DNI`, `CUIL`: Documentación del alumno (DNI y CUIL).
-  - `FechaDeNacimiento`: Fecha de nacimiento.
-  - `Genero`, `Nacionalidad`: Identidad de género y nacionalidad.
-  - `ProvinciaNacimiento`, `Distrito`, `Localidad`, `Calle`, `NumeroCalle`, `Piso`, `Torre`, `Depto`: Información de lugar de nacimiento y dirección actual.
-  - `Telefono`, `TelefonoCelular`: Contactos telefónicos.
-  - `Activo`: Estado de actividad del alumno en el sistema.
-  - `FechaCreacion`: Fecha de creación del registro.
+1. **Alumno**
+   - **IdAlumno**: Identificador único (PK)
+   - **IdTutor**: Identificador del tutor (FK)
+   - **Nombre**, **Apellido**, **DNI**, **CUIL**, **FechaDeNacimiento**, **Domicilio**, **Genero**, **Nacionalidad**, **ProvinciaNacimiento**, **Distrito**, **Localidad**, **Calle**, **NumeroCalle**, **Piso**, **Torre**, **Depto**, **Telefono**, **TelefonoCelular**, **Activo**, **FechaCreacion**.
 
-### 2. **Tabla `Tutor`**
+2. **Tutor**
+   - **IdTutor**: Identificador único (PK)
+   - **Nombre**, **Apellido**, **DNI**, **Telefono**, **Parentezco**.
 
-Guarda información del tutor o responsable de cada alumno.
-- **Columnas:**
-  - `IdTutor`: Identificador único del tutor.
-  - `Nombre`, `Apellido`: Nombre y apellido del tutor.
-  - `DNI`, `Telefono`: Información de contacto.
-  - `Parentezco`: Relación del tutor con el alumno.
+3. **LibroMatriz**
+   - **IdLibroMatriz**: Identificador único (PK)
+   - **FechaCreacion**, **IdCalificador** (FK).
 
-### 3. **Tabla `Curso`**
+4. **Calificador**
+   - **IdCalificador**: Identificador único (PK)
+   - **Año**, **IdAlumno** (FK), **IdCalificacionMateria** (FK).
 
-Almacena la información de los cursos ofrecidos.
-- **Columnas:**
-  - `IdCurso`: Identificador único del curso.
-  - `Nombre`, `Turno`: Nombre del curso y turno (ej. Mañana, Tarde).
-  - `Activo`: Estado de actividad del curso.
-  - `FechaCreacion`: Fecha de creación del curso.
-  - `IdOrientacion`: Referencia a la orientación académica del curso.
+5. **Materia**
+   - **IdCalificacionMateria**: Identificador único (PK)
+   - **NombreMateria**, **CalificacionMateria**.
 
-### 4. **Tabla `Calificador`, `LibroMatriz`, `Materia`, `MatriculaEncabezado`, `MatriculaDetalle`, `Orientacion`, `Users`, `Rangos`**
+6. **MatriculaEncabezado**
+   - **IdMatricula**: Identificador único (PK)
+   - **FechaMatricula**, **IdAlumno** (FK), **IdCurso** (FK).
 
-Contienen información adicional y administrativa, como materias, calificaciones, matrículas, orientaciones y usuarios.
+7. **MatriculaDetalle**
+   - **IdMatriculaDetalle**: Identificador único (PK)
+   - **IdMatricula** (FK), **TipoMatricula**, **Analitico**, **Calificador**.
+
+8. **Curso**
+   - **IdCurso**: Identificador único (PK)
+   - **Nombre**, **Turno**, **Activo**, **FechaCreacion**, **IdOrientacion** (FK).
+
+9. **Orientacion**
+   - **IdOrientacion**: Identificador único (PK)
+   - **NombreOrientacion**.
+
+10. **Users**
+    - **IdUsuario**: Identificador único (PK)
+    - **NombreUser**, **Password**, **Email**, **IdRango** (FK).
+
+11. **Rangos**
+    - **IdRango**: Identificador único (PK)
+    - **NombreRango**.
+
+## Funciones
+
+### 1. `create_database(path: str) -> None`
+**Descripción:**  
+Crea la base de datos y las tablas necesarias para la gestión escolar.
+
+**Parámetros:**
+- `path` (str): Ruta donde se creará la base de datos.
+
+**Detalles:**
+- Crea las tablas necesarias y establece las relaciones entre ellas.
+- Inserta registros iniciales en la tabla `Rangos` para definir roles de usuario (Admin, Preceptor).
+
+**Ejemplo de uso:**
+```python
+create_database('escuela.db')
+```
 
 ---
 
-## Funciones de Gestión
+### 2. `register_user(user_name: str, password: str, email: str, rango: str) -> str`
+**Descripción:**  
+Registra un nuevo usuario en el sistema.
 
-### `create_database(path: str) -> None`
-Crea todas las tablas necesarias en la base de datos, si no existen. Configura las relaciones entre ellas mediante claves foráneas para garantizar la integridad de los datos.
+**Parámetros:**
+- `user_name` (str): Nombre del usuario.
+- `password` (str): Contraseña del usuario.
+- `email` (str): Correo electrónico del usuario (debe ser único).
+- `rango` (str): Rango del usuario (ej. "Admin", "Preceptor").
 
-### `register_student(...) -> str`
-Registra un nuevo alumno en el sistema con toda la información proporcionada en el formulario de inscripción. Si el tutor no está registrado, también lo añade a la base de datos.
+**Retorno:**
+- (str): Mensaje que indica el resultado del registro.
 
-### `register_user(user_name: str, password: str, email: str, rango: str) -> str`
-Registra un nuevo usuario en el sistema (e.g., Administrador o Preceptor) con contraseña encriptada. Verifica que el correo electrónico y el rango sean válidos.
+**Detalles:**
+- Verifica si el email ya está registrado.
+- Comprueba que el rango especificado exista.
 
-### `create_course(...) -> str`
-Permite registrar un nuevo curso en la base de datos, si no existe uno con el mismo nombre y turno. 
+**Ejemplo de uso:**
+```python
+register_user('Juan', 'contraseña123', 'juan@example.com', 'Admin')
+```
 
-### `get_all_courses() -> list`
-Obtiene una lista de todos los cursos, retornando el `IdCurso`, `Nombre`, `Turno`, `Activo`, y `FechaCreacion` de cada curso.
+---
+
+### 3. `get_user_property(property_name: str, condition_value: str, condition_field: str = 'Email') -> any`
+**Descripción:**  
+Obtiene una propiedad específica de un usuario según una condición.
+
+**Parámetros:**
+- `property_name` (str): Campo a obtener (ej. 'NombreUser').
+- `condition_value` (str): Valor del campo condicional.
+- `condition_field` (str): Campo para filtrar (default: 'Email').
+
+**Retorno:**
+- (any): Valor de la propiedad o mensaje de error si no se encuentra.
+
+**Ejemplo de uso:**
+```python
+get_user_property('NombreUser', 'juan@example.com')
+```
+
+---
+
+### 4. `register_student(...) -> str`
+**Descripción:**  
+Registra un nuevo alumno y su tutor en la base de datos.
+
+**Parámetros:**
+- `nombre_alumno`, `apellido_alumno`, `dni_alumno`, `fecha_nacimiento`, `domicilio`, `activo`, `nombre_tutor`, `apellido_tutor`, `dni_tutor`, `telefono_tutor`, `parentezco`, `cuil`, `genero`, `nacionalidad`, `provincia_nacimiento`, `distrito`, `localidad`, `calle`, `numero_calle`, `piso`, `torre`, `depto`, `telefono`, `telefono_celular` (todos son necesarios).
+
+**Retorno:**
+- (str): Mensaje que indica el resultado del registro.
+
+**Detalles:**
+- Verifica si el tutor ya está registrado; si no, lo registra.
+- Verifica si el alumno ya existe para evitar duplicados.
+
+**Ejemplo de uso:**
+```python
+register_student('Pedro', 'Gómez', 12345678, '2000-01-01', 'Calle Falsa 123', True, 'Maria', 'Gómez', 87654321, 12345678, 'madre', 20123456, 'Masculino', 'Argentina', 'Buenos Aires', 'N/A', 'Buenos Aires', 'Falsa', 123, 0, 'A', '1', 987654321, 987654321)
+```
+
+---
+
+### 5. `create_course(nombre: str, turno: str, activo: bool, id_orientacion: int) -> str`
+**Descripción:**  
+Crea un nuevo curso en la base de datos.
+
+**Parámetros:**
+- `nombre` (str): Nombre del curso.
+- `turno` (str): Turno del curso (ej. 'Mañana', 'Tarde').
+- `activo` (bool): Estado de actividad del curso.
+- `id_orientacion` (int): ID de la orientación asociada.
+
+**Retorno:**
+- (str): Mensaje que indica el resultado del registro.
+
+**Detalles:**
+- Verifica si ya existe un curso con el mismo nombre y turno para evitar duplicados.
+
+**Ejemplo de uso:**
+```python
+create_course('Matemáticas', 'Mañana', True, 1)
+```
+
+---
+
+### 6. `get_all_courses() -> list`
+**Descripción:**  
+Obtiene todos los cursos registrados en la base de datos.
+
+**Retorno:**
+- (list): Lista de diccionarios con información de cada curso (IdCurso, Nombre, Turno, Activo, FechaCreacion).
+
+**Detalles:**
+- En caso de error durante la consulta, devuelve una lista vacía.
+
+**Ejemplo de uso:**
+```python
+cursos = get_all_courses()
+```
 
 ---
 
 ## Ejemplo de Uso
 
-Para crear y gestionar la base de datos, ejecuta el siguiente código en la raíz del proyecto:
 ```python
-# Configuración inicial de la base de datos
-create_database('./database/escuela.db')
-
-# Ejemplo de registro de usuario
-print(register_user('Admin', 'password123', 'admin@example.com', 'Admin'))
-
-# Ejemplo de registro de alumno
-print(register_student('Juan', 'Pérez', 12345678, '2005-10-15', 'Calle Falsa 123', True, 'Carlos', 'Pérez', 87654321, 5551234, 'Padre', 20123456789, 'Masculino', 'Argentina', 'Buenos Aires', 'La Plata', 'Barrio Centro', 'Avenida Principal', 123, 1, 'Torre A', 'Dpto 2', 5556789, 5559876))
+if __name__ == '__main__':
+    create_database('escuela.db')
+    print(register_user('Sex', '1', 'b@gmail.com', 'Admin'))
 ```
 
