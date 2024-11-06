@@ -11,6 +11,7 @@ El archivo `Elbase.py` es un módulo de Python que administra la base de datos d
    - [Función `register_student_and_tutor`](#función-register_student_and_tutor)
    - [Función `register_legal_data`](#función-register_legal_data)
    - [Función `register_inscription`](#función-register_inscription)
+   - [Función `get_user_property`](#función-get_user_property)
 4. [Ejemplo de Uso](#ejemplo-de-uso)
 
 ## Estructura General
@@ -24,6 +25,25 @@ Este archivo utiliza `sqlite3`, una biblioteca para bases de datos en Python que
 ## Configuración de la Base de Datos
 
 El archivo incluye una función llamada `create_database` que inicializa la base de datos. Esta función crea todas las tablas necesarias si aún no existen en el archivo de base de datos.
+
+### Función `get_user_property`
+
+La función `get_user_property` permite obtener un campo específico de un usuario, basado en una condición. Es útil para consultar información de un usuario de manera personalizada.
+
+- **Parámetros**:
+  - `property_name` (str): El nombre del campo que se desea obtener (por ejemplo, `'NombreUser'`, `'Email'`, `'IdRango'`).
+  - `condition_value` (str): El valor que debe cumplir el campo condicional para la consulta (por ejemplo, un correo electrónico o un nombre de usuario).
+  - `condition_field` (str): El campo por el cual se va a filtrar (por defecto es `'Email'`).
+
+- **Retorno**:
+  - El valor de la propiedad solicitada si se encuentra el usuario, o un mensaje de error en caso contrario.
+
+- **Ejemplo de uso**:
+  ```python
+  get_user_property('NombreUser', 'juanperez@escuela.com', 'Email')
+  ```
+
+Esta función es muy útil cuando se necesita obtener información específica de un usuario sin cargar todos los datos de la tabla. Facilita la consulta de campos personalizados y mejora la eficiencia en la recuperación de datos.
 
 ### Función `create_database`
 
