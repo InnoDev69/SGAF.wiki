@@ -1,6 +1,7 @@
+
 # Documentación para `Elbase.py`
 
-El archivo `Elbase.py` es un módulo de Python que administra la base de datos de una escuela. Contiene la estructura de la base de datos y funciones para registrar y gestionar información sobre alumnos, tutores, usuarios y otros datos relacionados con el proceso educativo.
+El archivo `Elbase.py` es un módulo de Python que administra la base de datos de una escuela. Proporciona las estructuras y funciones necesarias para registrar y gestionar información de alumnos, tutores, usuarios y otros datos relacionados con el ámbito educativo.
 
 ## Tabla de Contenidos
 
@@ -12,78 +13,52 @@ El archivo `Elbase.py` es un módulo de Python que administra la base de datos d
    - [Función `register_legal_data`](#función-register_legal_data)
    - [Función `register_inscription`](#función-register_inscription)
    - [Función `get_user_property`](#función-get_user_property)
+   - [Función `create_course`](#función-create_course)
+   - [Función `get_all_courses`](#función-get_all_courses)
+   - [Función `get_curso_property`](#función-get_curso_property)
+   - [Función `get_total_cursos`](#función-get_total_cursos)
 4. [Ejemplo de Uso](#ejemplo-de-uso)
 
 ## Estructura General
 
-Este archivo utiliza `sqlite3`, una biblioteca para bases de datos en Python que permite guardar información de manera local en un archivo `.db`. El archivo define:
-- **Tablas de la base de datos**: como `Alumno`, `Tutor`, `Legal` e `Inscripcion`.
-- **Funciones de registro** para añadir usuarios, alumnos, tutores, datos legales e inscripciones.
+Este archivo utiliza `sqlite3`, una biblioteca de Python para bases de datos SQL, y almacena datos en un archivo `.db` local. Se definen tablas como `Alumno`, `Tutor`, `Legal`, `Inscripcion`, entre otras, junto con las funciones que permiten registrar y consultar la información almacenada.
 
-> **Nota:** Para usar este archivo en tu proyecto, asegúrate de tener Python instalado y de importar la biblioteca `sqlite3`.
+> **Nota:** Para usar este archivo en tu proyecto, asegúrate de tener Python y `sqlite3` instalados.
 
 ## Configuración de la Base de Datos
 
-El archivo incluye una función llamada `create_database` que inicializa la base de datos. Esta función crea todas las tablas necesarias si aún no existen en el archivo de base de datos.
-
-### Función `get_user_property`
-
-La función `get_user_property` permite obtener un campo específico de un usuario, basado en una condición. Es útil para consultar información de un usuario de manera personalizada.
-
-- **Parámetros**:
-  - `property_name` (str): El nombre del campo que se desea obtener (por ejemplo, `'NombreUser'`, `'Email'`, `'IdRango'`).
-  - `condition_value` (str): El valor que debe cumplir el campo condicional para la consulta (por ejemplo, un correo electrónico o un nombre de usuario).
-  - `condition_field` (str): El campo por el cual se va a filtrar (por defecto es `'Email'`).
-
-- **Retorno**:
-  - El valor de la propiedad solicitada si se encuentra el usuario, o un mensaje de error en caso contrario.
-
-- **Ejemplo de uso**:
-  ```python
-  get_user_property('NombreUser', 'juanperez@escuela.com', 'Email')
-  ```
-
-Esta función es muy útil cuando se necesita obtener información específica de un usuario sin cargar todos los datos de la tabla. Facilita la consulta de campos personalizados y mejora la eficiencia en la recuperación de datos.
-
-### Función `create_database`
-
-Esta función crea la estructura inicial de la base de datos. Crea las tablas necesarias para gestionar:
-- **Alumnos**
-- **Tutores**
-- **Datos Legales** asociados a alumnos
-- **Inscripciones** de alumnos en cursos y programas
+La función `create_database` inicializa la base de datos, creando las tablas necesarias si aún no existen. Se incluyen tablas como `Alumno`, `Tutor`, `Legal`, `Inscripcion`, y más.
 
 ```python
 def create_database(path: str) -> None:
-    conn = sqlite3.connect(path)
-    cursor = conn.cursor()
-    
-    # Aquí se crean las tablas (Alumno, Tutor, Legal, Inscripcion)
-
-    conn.commit()
-    conn.close()
+    """
+    Crea la base de datos y las tablas necesarias para almacenar información sobre alumnos, tutores, inscripciones, datos legales y más.
+    """
 ```
 
-#### Tablas
+### Tablas
 
-1. **Tabla `Alumno`**: Almacena datos personales y de contacto de cada alumno.
-2. **Tabla `Tutor`**: Registra información de los tutores, con campos detallados de contacto y relación con el alumno.
-3. **Tabla `Legal`**: Incluye información legal asociada al alumno, como restricciones judiciales.
-4. **Tabla `Inscripcion`**: Almacena detalles de inscripción del alumno en cursos específicos, como el turno y la jornada.
+1. **Tabla `Alumno`**: Registra la información personal de los alumnos.
+2. **Tabla `Tutor`**: Almacena los datos de contacto y la relación con los alumnos.
+3. **Tabla `Legal`**: Contiene datos legales relevantes para los alumnos.
+4. **Tabla `Inscripcion`**: Incluye detalles de inscripción del alumno en los cursos.
+5. **Otras tablas**: `LibroMatriz`, `Calificador`, `Materia`, `MatriculaEncabezado`, `MatriculaDetalle`, `Curso`, `Users`, `Rangos`.
 
-> Estas tablas están vinculadas entre sí. Por ejemplo, la tabla `Alumno` incluye una referencia a la tabla `Tutor` a través de la columna `IdTutor`.
+Cada tabla se configura con relaciones adecuadas para permitir un acceso y manipulación de datos coherente en el contexto escolar.
 
 ## Funciones Principales
 
 ### Función `register_user`
 
-Registra un nuevo usuario en la base de datos. Este usuario puede ser un administrador o un preceptor, de acuerdo con el rango especificado.
+Registra un nuevo usuario en la base de datos. Este usuario puede tener un rango específico, como "Admin" o "Preceptor".
 
 - **Parámetros**:
   - `user_name` (str): Nombre del usuario.
   - `password` (str): Contraseña del usuario.
-  - `email` (str): Correo electrónico del usuario (debe ser único).
-  - `rango` (str): Rango del usuario (debe ser "Admin" o "Preceptor").
+  - `email` (str): Correo electrónico del usuario.
+  - `rango` (str): Rango del usuario.
+
+- **Retorno**: Un mensaje indicando si el usuario fue registrado con éxito o si hubo un error.
 
 - **Ejemplo de uso**:
   ```python
@@ -92,185 +67,201 @@ Registra un nuevo usuario en la base de datos. Este usuario puede ser un adminis
 
 ### Función `register_student_and_tutor`
 
-Registra un alumno y su tutor. Verifica si el tutor ya existe en la base de datos para evitar duplicados.
+Registra a un alumno y su tutor. Si el tutor ya existe, evita duplicados.
 
 - **Parámetros**:
-  - `student_data` (dict): Datos del alumno, en formato de diccionario.
-  - `tutor_data` (dict): Datos del tutor, en formato de diccionario.
+  - `student_data` (dict): Datos del alumno.
+  - `tutor_data` (dict): Datos del tutor.
 
 - **Estructura de `student_data`**:
   ```python
-  {
-      "nombre": "Carlos",
-      "apellido": "Gomez",
-      "dni": 12345678,
-      "fecha_nacimiento": "2005-08-15",
-      "genero": "Masculino",
-      "nacionalidad": "Argentina",
-      ...
-  }
+    {
+    "nombre": "Carlos",
+    "apellido": "Gomez",
+    "dni": 12345678,
+    "estado_dni": "Argentino",
+    "cuil": 20345678901,
+    "fecha_nacimiento": "2005-08-15",
+    "genero": "Masculino",
+    "nacionalidad": "Argentina",
+    "provincia_nacimiento": "Buenos Aires",
+    "distrito_nacimiento": "La Plata",
+    "localidad_nacimiento": "La Plata",
+    "calle_residencia": "Av. Principal",
+    "numero_calle_residencia": 123,
+    "piso_residencia": 2,
+    "torre_residencia": "B",
+    "depto_residencia": "3A",
+    "entre_calle_1": "Calle A",
+    "entre_calle_2": "Calle B",
+    "provincia_residencia": "Buenos Aires",
+    "distrito_residencia": "La Plata",
+    "localidad_residencia": "La Plata",
+    "telefono": 1123456789,
+    "telefono_celular": 1198765432,
+    "otro_dato_residencia": "Frente a la plaza",
+    "cpi": True,
+    "documento_extranjero": "Pasaporte",
+    "aborigen": False,
+    "lengua_indigena": False,
+    "otra_lengua_hogar": True,
+    "transporte": "Colectivo",
+    "activo": True,
+    "hermanos": 2,
+    "percibe_auh": True,
+    "percibe_progresar": False,
+    "hijos": False,
+    "asistencia_salas_maternal": False,
+    "asma": False,
+    "cardiaco": False,
+    "diabetes": False,
+    "presion": False,
+    "convulsiones": False,
+    "sanguineas": False,
+    "quemaduras": False,
+    "falta_organo": False,
+    "oncohematologica": False,
+    "inmunodeficiencia": False,
+    "fracturas": True,
+    "otro_problema_huesos": False,
+    "traumatismo_craneal": False,
+    "problema_piel": True,
+    "desmayos": False,
+    "dolor_pecho": False,
+    "mareo": False,
+    "mayor_cansancio": False,
+    "palpitaciones": False,
+    "dificultad_respirar": False,
+    "sala_comun": False,
+    "internacion_intensiva": False,
+    "sala_comun_veces": 1,
+    "internacion_intensiva_veces": 0,
+    "sala_comun_diagnostico": "Fractura",
+    "internacion_intensiva_diagnostico": "",
+    "alergias": True,
+    "medicamentos": False,
+    "vacunas": True,
+    "alimento": False,
+    "picadura_insectos": False,
+    "alergias_estacionales": True,
+    "otras_alergias": False,
+    "medicamentos_requirio_internacion": False,
+    "vacunas_requirio_internacion": False,
+    "alimento_requirio_internacion": False,
+    "picadura_insectos_requirio_internacion": False,
+    "alergias_estacionales_requirio_internacion": False,
+    "otras_alergias_requirio_internacion": False,
+    "disminucion_auditiva": False,
+    "disminucion_visual": True,
+    "medicacion_habitual": False,
+    "operacion": False,
+    "disminucion_auditiva_audifonos": False,
+    "disminucion_visual_lentes": True,
+    "medicacion_habitual_tipo": "",
+    "motivo_operacion": "",
+    "muerte_subita": False,
+    "problemas_cardiacos": False,
+    "tos_cronica": False,
+    "celiaquia": False,
+    "distrito_establecimiento": "La Plata",
+    "nombre_establecimiento": "Escuela N° 1",
+    "numero_establecimiento": 1,
+    "sector_gestion": True,
+    "clave_provincial": "12345",
+    "cue": "123456789",
+    "pais_establecimiento_procedencia": "Argentina",
+    "provincia_establecimiento_procedencia": "Buenos Aires",
+    "nivel_modalidad": "Primaria",
+    "distrito_establecimiento_procedencia": "La Plata",
+    "gestion_establecimiento_procedencia": True,
+    "dependencia_establecimiento": False,
+    "nombre_escuela_procedencia": "Escuela N° 2"
+    }
   ```
 
 - **Estructura de `tutor_data`**:
   ```python
-  {
-      "nombre": "Ana",
-      "apellido": "Perez",
-      "dni": 87654321,
-      "telefono": 123456789,
-      "parentezco": "Madre",
-      "calle": "Avenida Siempre Viva",
-      "numero_calle": 123,
-      ...
-  }
+    {
+    "nombre": "Ana",
+    "apellido": "Perez",
+    "dni": 87654321,
+    "estado_dni": "Argentino",
+    "cuil": 20345678902,
+    "correo": "ana.perez@dominio.com",
+    "telefono": 1123456789,
+    "telefono_celular": 1198765432,
+    "calle": "Av. Principal",
+    "numero_calle": 123,
+    "piso": 2,
+    "torre": "B",
+    "depto": "3A",
+    "entre_calle_1": "Calle A",
+    "entre_calle_2": "Calle B",
+    "provincia": "Buenos Aires",
+    "distrito": "La Plata",
+    "localidad": "La Plata",
+    "nivel_educacion_maximo": "Universitario",
+    "completado": True,
+    "actividad": "Profesora",
+    "parentezco": "Madre",
+    "cpi": True,
+    "asistencia_educativa": True,
+    "condicion_actividad": "Activa"
+    }
+
   ```
+
+- **Retorno**: Un mensaje de éxito o error en caso de duplicado.
 
 - **Ejemplo de uso**:
   ```python
-  student_data = {
-      "nombre": "Carlos",
-      "apellido": "Gomez",
-      "dni": 12345678,
-      "fecha_nacimiento": "2005-08-15",
-      ...
-  }
-  tutor_data = {
-      "nombre": "Ana",
-      "apellido": "Perez",
-      "dni": 87654321,
-      "telefono": 123456789,
-      "parentezco": "Madre",
-      ...
-  }
   register_student_and_tutor(student_data, tutor_data)
   ```
 
 ### Función `register_legal_data`
 
-Registra datos legales asociados a un alumno, como restricciones o requerimientos legales.
+Registra datos legales para un alumno.
 
 - **Parámetros**:
-  - `legal_data` (dict): Diccionario con los datos legales del alumno.
+  - `legal_data` (dict): Contiene los datos legales del alumno.
 
 - **Estructura de `legal_data`**:
   ```python
-  {
-      "id_alumno": 1,
-      "apellido_legal": "Gomez",
-      "tipo_documento_legal": "DNI",
-      "numero_documento_legal": 12345678,
-      "nombre_legal": "Carlos",
-      "restriccion": "Sin restricciones",
-      ...
-  }
-  ```
-
-- **Ejemplo de uso**:
-  ```python
-  legal_data = {
-      "id_alumno": 1,
-      "apellido_legal": "Gomez",
-      "tipo_documento_legal": "DNI",
-      "numero_documento_legal": 12345678,
-      "nombre_legal": "Carlos",
-      "restriccion": "Sin restricciones",
-      ...
-  }
-  register_legal_data(legal_data)
-  ```
-
-### Función `register_inscription`
-
-Registra una inscripción del alumno, incluyendo tipo de inscripción, turno, jornada, y si es inclusiva.
-
-- **Parámetros**:
-  - `inscription_data` (dict): Diccionario con los detalles de la inscripción.
-
-- **Estructura de `inscription_data`**:
-  ```python
-  {
-      "id_alumno": 1,
-      "tipo_inscripcion": "Ciclo Básico",
-      "orientacion": "Ciencias Sociales",
-      "anio": 2024,
-      "turno": "Mañana",
-      "jornada": "Completa",
-      "condicion_inscripcion": "Ingresante",
-      "inclusivo": True,
-      "asistente_externo": False,
-      "escuela_contraturno": False,
-      "maestria_inclusiva": False
-  }
-  ```
-
-- **Ejemplo de uso**:
-  ```python
-  inscription_data = {
-      "id_alumno": 1,
-      "tipo_inscripcion": "Ciclo Básico",
-      "orientacion": "Ciencias Sociales",
-      "anio": 2024,
-      "turno": "Mañana",
-      "jornada": "Completa",
-      "condicion_inscripcion": "Ingresante",
-      "inclusivo": True,
-      ...
-  }
-  register_inscription(inscription_data)
-  ```
-
-## Ejemplo de Uso
-
-A continuación, te mostramos un ejemplo de cómo usar `Elbase.py` para crear la base de datos, y luego registrar un alumno, su tutor, sus datos legales, y su inscripción.
-
-```python
-from Elbase import create_database, register_student_and_tutor, register_legal_data, register_inscription
-
-# 1. Crear la base de datos
-create_database("./database/escuela.db")
-
-# 2. Datos del alumno
-student_data = {
-    "nombre": "Carlos",
-    "apellido": "Gomez",
-    "dni": 12345678,
-    "fecha_nacimiento": "2005-08-15",
-    "genero": "Masculino",
-    "nacionalidad": "Argentina",
-    ...
-}
-
-# 3. Datos del tutor
-tutor_data = {
-    "nombre": "Ana",
-    "apellido": "Perez",
-    "dni": 87654321,
-    "telefono": 123456789,
-    "parentezco": "Madre",
-    ...
-}
-
-# 4. Registrar alumno y tutor
-register_student_and_tutor(student_data, tutor_data)
-
-# 5. Datos legales del alumno
-legal_data = {
+    {
     "id_alumno": 1,
     "apellido_legal": "Gomez",
     "tipo_documento_legal": "DNI",
     "numero_documento_legal": 12345678,
     "nombre_legal": "Carlos",
-    "
+    "restriccion": "Sin restricciones",
+    "num_legajo": 1001,
+    "num_matriz": 500,
+    "num_folio": 250,
+    "firma_responsable": "Ana Perez",
+    "fecha_inscripcion": "2024-01-01",
+    "aclaracion": "Ninguna",
+    "firma_directivo": "Director"
+    }
 
-restriccion": "Sin restricciones",
-    ...
-}
+  ```
 
-# 6. Registrar datos legales
-register_legal_data(legal_data)
+- **Retorno**: Un mensaje indicando si los datos legales fueron registrados correctamente.
 
-# 7. Datos de inscripción del alumno
-inscription_data = {
+- **Ejemplo de uso**:
+  ```python
+  register_legal_data(legal_data)
+  ```
+
+### Función `register_inscription`
+
+Registra los datos de inscripción de un alumno en la base de datos.
+
+- **Parámetros**:
+  - `inscription_data` (dict): Detalles de la inscripción.
+
+- **Estructura de `inscription_data`**:
+  ```python
+    {
     "id_alumno": 1,
     "tipo_inscripcion": "Ciclo Básico",
     "orientacion": "Ciencias Sociales",
@@ -279,11 +270,143 @@ inscription_data = {
     "jornada": "Completa",
     "condicion_inscripcion": "Ingresante",
     "inclusivo": True,
+    "asistente_externo": False,
+    "escuela_contraturno": False,
+    "maestria_inclusiva": False,
+    "escuela_especial": False,
+    "escuela_contraturno_cec": False,
+    "escuela_contraturno_cef": False,
+    "escuela_contraturno_eee": False,
+    "alimento_escolar": True
+    }
+
+  ```
+
+- **Retorno**: Un mensaje de éxito tras registrar la inscripción.
+
+- **Ejemplo de uso**:
+  ```python
+  register_inscription(inscription_data)
+  ```
+
+### Función `get_user_property`
+
+Obtiene un campo específico de un usuario con una condición dada.
+
+- **Parámetros**:
+  - `property_name` (str): Nombre del campo a obtener.
+  - `condition_value` (str): Valor que debe cumplir el campo condicional.
+  - `condition_field` (str): Campo por el cual se filtra (por defecto es `'Email'`).
+
+- **Retorno**: El valor de la propiedad o un mensaje de error.
+
+- **Ejemplo de uso**:
+  ```python
+  get_user_property('NombreUser', 'juanperez@escuela.com', 'Email')
+  ```
+
+### Función `create_course`
+
+Crea un nuevo curso en la base de datos.
+
+- **Parámetros**:
+  - `nombre` (str): Nombre del curso.
+  - `turno` (str): Turno del curso.
+  - `activo` (bool): Estado del curso (activo o inactivo).
+  - `orientacion` (str): Orientación del curso.
+
+- **Retorno**: Un mensaje de éxito o error en caso de duplicado.
+
+- **Ejemplo de uso**:
+  ```python
+  create_course("Matemáticas", "Mañana", True, "Ciencias")
+  ```
+
+### Función `get_all_courses`
+
+Obtiene todos los cursos registrados en la base de datos.
+
+- **Retorno**: Lista de diccionarios con información de cada curso.
+
+- **Ejemplo de uso**:
+  ```python
+  courses = get_all_courses()
+  ```
+
+### Función `get_curso_property`
+
+Obtiene un campo específico de un curso con una condición dada.
+
+- **Parámetros**:
+  - `property_name` (str): Nombre de la propiedad del curso a obtener.
+  - `condition_value` (str): Valor condicional.
+  - `condition_field` (str): Campo para filtrar (por defecto `'IdCurso'`).
+
+- **Retorno**: Valor de la propiedad o mensaje de error.
+
+- **Ejemplo de uso**:
+  ```python
+  get_curso_property('Nombre', 1, 'IdCurso')
+  ```
+
+### Función `get_total_cursos`
+
+Obtiene el número total de cursos registrados.
+
+- **Retorno**: Entero con la cantidad de cursos.
+
+- **Ejemplo de uso**:
+  ```python
+  total_courses = get_total_cursos()
+  ```
+
+## Ejemplo de Uso Completo
+
+```python
+from Elbase import create_database, register_user, register_student_and_tutor, register_legal_data, register_inscription, create_course
+
+# 1. Crear la base de datos
+create_database("./database/escuela.db")
+
+# 2. Registrar un usuario
+register_user("JuanPerez", "miContraseñaSegura", "juanperez@escuela.com", "Admin")
+
+# 3. Datos del alumno
+student_data = {
+    "nombre": "Carlos",
+    "apellido": "Gomez",
+    "dni": 12345678,
     ...
 }
 
-# 8. Registrar inscripción
+# 4. Datos del tutor
+tutor_data = {
+    "nombre": "Ana",
+    "apellido": "Perez",
+    "dni": 87654321,
+    ...
+}
+
+# 5. Registrar alumno y tutor
+register_student_and_tutor(student_data, tutor_data)
+
+# 6. Registrar datos legales del alumno
+legal_data = {
+    "id_alumno": 1,
+    "apellido_legal": "Gomez",
+    ...
+}
+register_legal_data(legal_data)
+
+# 7. Registrar inscripción
+inscription_data = {
+    "id_alumno": 1,
+
+
+    "tipo_inscripcion": "Ciclo Básico",
+    ...
+}
 register_inscription(inscription_data)
 ```
 
-Este archivo `Elbase.py` y sus funciones te permiten gestionar toda la información educativa de los alumnos, tutores y detalles legales en una base de datos estructurada de manera eficiente y accesible para futuras consultas y análisis.
+Este archivo `Elbase.py` ofrece una estructura eficiente para gestionar información educativa en una base de datos, facilitando futuras consultas y mantenimiento de los datos.
