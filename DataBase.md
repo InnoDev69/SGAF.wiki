@@ -8,15 +8,19 @@ El archivo `Elbase.py` es un módulo de Python que administra la base de datos d
 1. [Estructura General](#estructura-general)
 2. [Configuración de la Base de Datos](#configuración-de-la-base-de-datos)
 3. [Funciones Principales](#funciones-principales)
-   - [Función `register_user`](#función-register_user)
-   - [Función `register_student_and_tutor`](#función-register_student_and_tutor)
-   - [Función `register_legal_data`](#función-register_legal_data)
-   - [Función `register_inscription`](#función-register_inscription)
-   - [Función `get_user_property`](#función-get_user_property)
-   - [Función `create_course`](#función-create_course)
-   - [Función `get_all_courses`](#función-get_all_courses)
-   - [Función `get_curso_property`](#función-get_curso_property)
-   - [Función `get_total_cursos`](#función-get_total_cursos)
+   - [Función register_user](#función-register_user)
+   - [Función register_student_and_tutor](#función-register_student_and_tutor)
+   - [Función register_legal_data](#función-register_legal_data)
+   - [Función register_inscription](#función-register_inscription)
+   - [Función get_user_property](#función-get_user_property)
+   - [Función create_course](#función-create_course)
+   - [Función get_all_courses](#función-get_all_courses)
+   - [Función get_curso_property](#función-get_curso_property)
+   - [Función get_total_cursos](#función-get_total_cursos)
+   - [Función asign_course](#función-asign_course)
+   - [Función get_course_with_least_students](#función-get_course_with_least_students)
+   - [Función obtain_course_details](#función-obtain_course_details)
+   - [Función delete_student_of_course](#función-delete_student_of_course)
 4. [Ejemplo de Uso](#ejemplo-de-uso)
 
 ## Estructura General
@@ -63,6 +67,64 @@ Registra un nuevo usuario en la base de datos. Este usuario puede tener un rango
 - **Ejemplo de uso**:
   ```python
   register_user("JuanPerez", "miContraseñaSegura", "juanperez@escuela.com", "Admin")
+  ```
+
+### Función asign_course
+
+Asigna un curso a un alumno si el curso tiene menos de 30 alumnos.
+
+- **Parámetros**:
+  - student_id (int): ID del alumno.
+  - course_id (int): ID del curso.
+
+- **Retorno**: Un mensaje indicando el éxito o fracaso de la asignación.
+
+- **Ejemplo de uso**:
+  ```python
+  asign_course(1, 101)
+  ```
+
+### Función get_course_with_least_students
+
+Obtiene el ID del curso con menos alumnos entre una lista de cursos.
+
+- **Parámetros**:
+  - course_ids (list): Lista de IDs de cursos a verificar.
+
+- **Retorno**: Tupla con el ID del curso con menos alumnos y el número de alumnos en ese curso.
+
+- **Ejemplo de uso**:
+  ```python
+  get_course_with_least_students([101, 102, 103])
+  ```
+
+### Función obtain_course_details
+
+Recupera los detalles de un curso específico.
+
+- **Parámetros**:
+  - course_id (int): ID del curso.
+
+- **Retorno**: Tupla con los detalles del curso o un mensaje de error.
+
+- **Ejemplo de uso**:
+  ```python
+  obtain_course_details(101)
+  ```
+
+### Función delete_student_of_course
+
+Elimina a un alumno de un curso específico.
+
+- **Parámetros**:
+  - student_id (int): ID del alumno.
+  - course_id (int): ID del curso.
+
+- **Retorno**: Un mensaje que indica el resultado de la eliminación.
+
+- **Ejemplo de uso**:
+  ```python
+  delete_student_of_course(1, 101)
   ```
 
 ### Función `register_student_and_tutor`
