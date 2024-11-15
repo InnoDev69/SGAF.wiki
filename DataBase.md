@@ -8,6 +8,7 @@ El archivo `Elbase.py` es un módulo de Python que administra la base de datos d
 1. [Estructura General](#estructura-general)
 2. [Configuración de la Base de Datos](#configuración-de-la-base-de-datos)
 3. [Funciones Principales](#funciones-principales)
+   - [Función enroll_student_in_course](#enroll_student_in_course)
    - [Función register_user](#función-register_user)
    - [Función register_student_and_tutor](#función-register_student_and_tutor)
    - [Función register_legal_data](#función-register_legal_data)
@@ -21,7 +22,7 @@ El archivo `Elbase.py` es un módulo de Python que administra la base de datos d
    - [Función get_course_with_least_students](#función-get_course_with_least_students)
    - [Función obtain_course_details](#función-obtain_course_details)
    - [Función delete_student_of_course](#función-delete_student_of_course)
-4. [Ejemplo de Uso](#ejemplo-de-uso)
+   - [Función get_student_data](#función-get_student_data)
 
 ## Estructura General
 
@@ -51,6 +52,78 @@ def create_database(path: str) -> None:
 Cada tabla se configura con relaciones adecuadas para permitir un acceso y manipulación de datos coherente en el contexto escolar.
 
 ## Funciones Principales
+---
+### Función `enroll_student_in_course`
+
+Inscribe a un alumno en un curso, verificando que el curso cumpla con las condiciones de año, turno y especialidad, y que no se haya superado el límite de estudiantes.
+
+- **Parámetros**:
+  - `student_id` (int): El identificador único del estudiante a inscribir.
+  - `year` (int): El año en el que se realiza la inscripción al curso.
+  - `turno` (str): El turno del curso (puede ser "mañana", "tarde" o "noche").
+  - `specialty` (str): La especialidad del curso (por ejemplo, "Matemáticas", "Ciencias").
+
+- **Retorno**: Un mensaje que indica si la inscripción fue exitosa o el motivo de fracaso, como no existir el alumno, no haber cursos disponibles o haber alcanzado el límite de alumnos en el curso.
+
+- **Comportamiento**:
+  - Verifica que el alumno exista en la base de datos.
+  - Verifica que haya un curso activo con las condiciones de especialidad, turno y año proporcionados.
+  - Asegura que el curso no haya alcanzado el máximo de 30 alumnos.
+  - Inscribe al alumno en el curso si todas las condiciones se cumplen.
+
+- **Ejemplo de uso**:
+  ```python
+  result = enroll_student_in_course(student_id=101, year=2024, turno="mañana", specialty="Matemáticas")
+  print(result)  # "Alumno inscrito correctamente en el curso" o mensaje de error.
+  ```
+
+### Función `asign_course`
+
+Asigna un alumno a un curso, asegurándose de que cumpla con las condiciones necesarias, como la existencia del curso y el alumno en la base de datos y que el curso no exceda su capacidad máxima.
+
+- **Parámetros**:
+  - `student_id` (int): ID único del alumno que se va a inscribir en el curso.
+  - `course_id` (int): ID único del curso en el que se desea inscribir al alumno.
+
+- **Retorno**: Un mensaje en texto indicando el éxito de la inscripción o una razón de error si el proceso falla.
+
+- **Comportamiento**:
+  - Verifica que ambos IDs, `student_id` y `course_id`, existan en la base de datos.
+  - Comprueba que el curso no tenga más de 30 alumnos inscritos.
+  - Evita duplicaciones, impidiendo inscribir a un alumno que ya esté registrado en el curso.
+
+- **Ejemplo de uso**:
+  ```python
+  result = asign_course(student_id=15, course_id=3)
+  print(result)  # "Alumno inscrito exitosamente en el curso" o mensaje de error.
+  ```
+
+---
+
+### Función `get_student_data`
+
+Recupera los datos completos de un alumno de la base de datos, con base en su ID.
+
+- **Parámetros**:
+  - `student_id` (int): ID único del alumno cuyo perfil se desea obtener.
+
+- **Retorno**: Un diccionario con los datos del alumno, incluyendo su nombre, fecha de nacimiento, grado y cualquier otro detalle almacenado en la tabla `Alumno`.
+
+- **Ejemplo de uso**:
+  ```python
+  student_data = get_student_data(student_id=15)
+  print(student_data)
+  # Ejemplo de salida:
+  # {
+  #     "id": 15,
+  #     "nombre": "Juan Perez",
+  #     "fecha_nacimiento": "2005-08-15",
+  #     "grado": "3er año",
+  #     "email": "juan.perez@escuela.com"
+  # }
+  ```
+
+---
 
 ### Función `register_user`
 
