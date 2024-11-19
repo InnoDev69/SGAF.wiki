@@ -5,24 +5,27 @@ El archivo `Elbase.py` es un módulo de Python que administra la base de datos d
 
 ## Tabla de Contenidos
 
-1. [Estructura General](#estructura-general)
-2. [Configuración de la Base de Datos](#configuración-de-la-base-de-datos)
-3. [Funciones Principales](#funciones-principales)
-   - [Función enroll_student_in_course](#enroll_student_in_course)
-   - [Función register_user](#función-register_user)
-   - [Función register_student_and_tutor](#función-register_student_and_tutor)
-   - [Función register_legal_data](#función-register_legal_data)
-   - [Función register_inscription](#función-register_inscription)
-   - [Función get_user_property](#función-get_user_property)
-   - [Función create_course](#función-create_course)
-   - [Función get_all_courses](#función-get_all_courses)
-   - [Función get_curso_property](#función-get_curso_property)
-   - [Función get_total_cursos](#función-get_total_cursos)
-   - [Función asign_course](#función-asign_course)
-   - [Función get_course_with_least_students](#función-get_course_with_least_students)
-   - [Función obtain_course_details](#función-obtain_course_details)
-   - [Función delete_student_of_course](#función-delete_student_of_course)
-   - [Función get_student_data](#función-get_student_data)
+1. [Estructura General](#estructura-general)  
+2. [Configuración de la Base de Datos](#configuración-de-la-base-de-datos)  
+3. [Funciones Principales](#funciones-principales)  
+   - [Función enroll_student_in_course](#enroll_student_in_course)  
+   - [Función register_user](#función-register_user)  
+   - [Función register_student_and_tutor](#función-register_student_and_tutor)  
+   - [Función register_legal_data](#función-register_legal_data)  
+   - [Función register_inscription](#función-register_inscription)  
+   - [Función get_user_property](#función-get_user_property)  
+   - [Función create_course](#función-create_course)  
+   - [Función get_all_courses](#función-get_all_courses)  
+   - [Función get_curso_property](#función-get_curso_property)  
+   - [Función get_total_cursos](#función-get_total_cursos)  
+   - [Función asign_course](#función-asign_course)  
+   - [Función get_course_with_least_students](#función-get_course_with_least_students)  
+   - [Función obtain_course_details](#función-obtain_course_details)  
+   - [Función delete_student_of_course](#función-delete_student_of_course)  
+   - [Función get_student_data](#función-get_student_data)  
+   - [Función obtain_student_count](#función-obtain_student_count)  
+
+---
 
 ## Estructura General
 
@@ -76,7 +79,7 @@ Inscribe a un alumno en un curso, verificando que el curso cumpla con las condic
   result = enroll_student_in_course(student_id=101, year=2024, turno="mañana", specialty="Matemáticas")
   print(result)  # "Alumno inscrito correctamente en el curso" o mensaje de error.
   ```
-
+---
 ### Función `asign_course`
 
 Asigna un alumno a un curso, asegurándose de que cumpla con las condiciones necesarias, como la existencia del curso y el alumno en la base de datos y que el curso no exceda su capacidad máxima.
@@ -124,7 +127,29 @@ Recupera los datos completos de un alumno de la base de datos, con base en su ID
   ```
 
 ---
+### Función `obtain_student_count`
 
+Obtiene el número total de estudiantes registrados en la base de datos.
+
+- **Descripción**:  
+  Esta función se conecta a la base de datos SQLite y ejecuta una consulta para contar el número de entradas en la tabla `Alumno`. Es útil para obtener un resumen rápido de la cantidad total de estudiantes registrados.
+
+- **Parámetros**:  
+  - Ninguno.
+
+- **Retorno**:  
+  - `int`: El número total de estudiantes en la base de datos.  
+  - `0`: En caso de error al conectarse a la base de datos o ejecutar la consulta.
+
+- **Excepciones**:  
+  - `sqlite3.Error`: Si ocurre un error al intentar conectarse o realizar la consulta.
+
+- **Ejemplo de Uso**:  
+  ```python
+  student_count = obtain_student_count()
+  print(f"Hay {student_count} estudiantes registrados.")
+  ```
+---
 ### Función `register_user`
 
 Registra un nuevo usuario en la base de datos. Este usuario puede tener un rango específico, como "Admin" o "Preceptor".
@@ -141,7 +166,7 @@ Registra un nuevo usuario en la base de datos. Este usuario puede tener un rango
   ```python
   register_user("JuanPerez", "miContraseñaSegura", "juanperez@escuela.com", "Admin")
   ```
-
+---
 ### Función asign_course
 
 Asigna un curso a un alumno si el curso tiene menos de 30 alumnos.
@@ -156,7 +181,7 @@ Asigna un curso a un alumno si el curso tiene menos de 30 alumnos.
   ```python
   asign_course(1, 101)
   ```
-
+---
 ### Función get_course_with_least_students
 
 Obtiene el ID del curso con menos alumnos entre una lista de cursos.
@@ -170,7 +195,7 @@ Obtiene el ID del curso con menos alumnos entre una lista de cursos.
   ```python
   get_course_with_least_students([101, 102, 103])
   ```
-
+---
 ### Función obtain_course_details
 
 Recupera los detalles de un curso específico.
@@ -184,7 +209,7 @@ Recupera los detalles de un curso específico.
   ```python
   obtain_course_details(101)
   ```
-
+---
 ### Función delete_student_of_course
 
 Elimina a un alumno de un curso específico.
@@ -199,7 +224,7 @@ Elimina a un alumno de un curso específico.
   ```python
   delete_student_of_course(1, 101)
   ```
-
+---
 ### Función `register_student_and_tutor`
 
 Registra a un alumno y su tutor. Si el tutor ya existe, evita duplicados.
@@ -352,7 +377,7 @@ Registra a un alumno y su tutor. Si el tutor ya existe, evita duplicados.
   ```python
   register_student_and_tutor(student_data, tutor_data)
   ```
-
+---
 ### Función `register_legal_data`
 
 Registra datos legales para un alumno.
@@ -386,7 +411,7 @@ Registra datos legales para un alumno.
   ```python
   register_legal_data(legal_data)
   ```
-
+---
 ### Función `register_inscription`
 
 Registra los datos de inscripción de un alumno en la base de datos.
@@ -423,7 +448,7 @@ Registra los datos de inscripción de un alumno en la base de datos.
   ```python
   register_inscription(inscription_data)
   ```
-
+---
 ### Función `get_user_property`
 
 Obtiene un campo específico de un usuario con una condición dada.
@@ -439,7 +464,7 @@ Obtiene un campo específico de un usuario con una condición dada.
   ```python
   get_user_property('NombreUser', 'juanperez@escuela.com', 'Email')
   ```
-
+---
 ### Función `create_course`
 
 Crea un nuevo curso en la base de datos.
@@ -456,7 +481,7 @@ Crea un nuevo curso en la base de datos.
   ```python
   create_course("Matemáticas", "Mañana", True, "Ciencias")
   ```
-
+---
 ### Función `get_all_courses`
 
 Obtiene todos los cursos registrados en la base de datos.
@@ -467,7 +492,7 @@ Obtiene todos los cursos registrados en la base de datos.
   ```python
   courses = get_all_courses()
   ```
-
+---
 ### Función `get_curso_property`
 
 Obtiene un campo específico de un curso con una condición dada.
@@ -483,7 +508,7 @@ Obtiene un campo específico de un curso con una condición dada.
   ```python
   get_curso_property('Nombre', 1, 'IdCurso')
   ```
-
+---
 ### Función `get_total_cursos`
 
 Obtiene el número total de cursos registrados.
